@@ -219,18 +219,37 @@ body[data-view="tracker"] .jobs,body[data-view="tracker"] .filters{display:none}
 .unlock p{flex-basis:100%;margin:0;color:var(--bad);font-weight:600;font-size:13px}
 .unlock p:empty{display:none}
 body.locked > :not(.gate):not(script):not(.toast):not(dialog){display:none!important}
-.gate{min-height:100vh;display:grid;place-items:center;padding:24px}
+.gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;background:var(--bg)}
 .gate[hidden]{display:none}
-.gate-card{width:min(400px,100%);background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow-lg);padding:36px 32px;text-align:center;display:flex;flex-direction:column;gap:14px;animation:pop .2s ease-out}
-.gate-card svg{width:56px;height:56px;margin:0 auto 4px;filter:drop-shadow(0 8px 18px color-mix(in srgb,var(--accent) 35%,transparent))}
-.gate-card h1{margin:0;font-size:22px;letter-spacing:-.02em}
-.gate-card > p{margin:-6px 0 6px;color:var(--ink-3)}
-.gate-card .field{background:var(--hover);border:1px solid var(--line);height:46px;border-radius:12px}
-.gate-card .field:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 15%,transparent)}
-.gate-card .field input{text-align:center;font-size:17px;letter-spacing:.15em}
-.gate-card .btn{justify-content:center;height:46px}
-.gate-err{margin:0;color:var(--bad);font-weight:600;font-size:13px}
-.gate-err:empty{display:none}
+.gate-bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:drift 18s ease-in-out infinite alternate}
+.gate-bg i:nth-child(1){width:46vmax;height:46vmax;left:-12vmax;top:-14vmax;background:#6366f1}
+.gate-bg i:nth-child(2){width:40vmax;height:40vmax;right:-14vmax;bottom:-16vmax;background:#0ea5a4;animation-delay:-6s}
+.gate-bg i:nth-child(3){width:26vmax;height:26vmax;right:18vmax;top:-10vmax;background:#a855f7;opacity:.3;animation-delay:-12s}
+:root[data-theme="dark"] .gate-bg i{opacity:.32}
+@keyframes drift{to{transform:translate(4vmax,3vmax) scale(1.08)}}
+.pin{position:relative;display:flex;flex-direction:column;align-items:center;padding:40px 36px 32px;border-radius:32px;background:color-mix(in srgb,var(--card) 62%,transparent);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border:1px solid color-mix(in srgb,var(--card) 70%,transparent);box-shadow:0 30px 80px -20px rgba(15,23,42,.35);animation:pop .3s ease-out}
+.pin-logo{width:60px;height:60px;filter:drop-shadow(0 10px 24px rgba(79,70,229,.45))}
+.pin h1{margin:16px 0 2px;font-size:22px;font-weight:700;letter-spacing:-.02em}
+.pin-sub{margin:0;color:var(--ink-2);font-weight:500;font-size:14px;min-height:21px;transition:color .2s}
+.pin.wrong .pin-sub{color:var(--bad)}
+.pin-dots{display:flex;gap:18px;margin:22px 0 30px}
+.pin-dots i{width:14px;height:14px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink) 35%,transparent);transition:background .15s,border-color .15s,transform .15s}
+.pin-dots i.on{background:var(--ink);border-color:var(--ink);transform:scale(1.1)}
+.pin.wrong .pin-dots i{border-color:var(--bad);background:var(--bad)}
+.pin.wrong .pin-dots{animation:shake .45s cubic-bezier(.36,.07,.19,.97)}
+.pin.busy .pin-dots i{animation:pulse .8s ease-in-out infinite}
+.pin.busy .pin-dots i:nth-child(2){animation-delay:.1s} .pin.busy .pin-dots i:nth-child(3){animation-delay:.2s} .pin.busy .pin-dots i:nth-child(4){animation-delay:.3s}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(5px)}30%,50%,70%{transform:translateX(-10px)}40%,60%{transform:translateX(10px)}}
+@keyframes pulse{50%{transform:scale(.6);opacity:.5}}
+.pin-pad{display:grid;grid-template-columns:repeat(3,76px);gap:16px 22px}
+.pin-pad button{width:76px;height:76px;border-radius:50%;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:28px;font-weight:500;line-height:1;color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent);transition:background .12s,transform .08s;-webkit-tap-highlight-color:transparent;user-select:none}
+.pin-pad button small{font-size:9.5px;font-weight:700;letter-spacing:.18em;color:var(--ink-3);margin-top:3px;height:10px}
+.pin-pad button[data-k="1"]::after,.pin-pad button[data-k="0"]::after{content:"";height:13px}
+.pin-pad button:hover{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.pin-pad button:active,.pin-pad button.down{background:color-mix(in srgb,var(--accent) 30%,transparent);transform:scale(.94)}
+.pin-pad .pin-del{background:transparent!important;color:var(--ink-2)}
+.pin-pad .pin-del svg{width:28px;height:28px}
+@media (max-width:420px){.pin{padding:32px 18px 24px;border-radius:0;background:transparent;border:0;box-shadow:none;backdrop-filter:none}.pin-pad{grid-template-columns:repeat(3,72px);gap:14px 26px}.pin-pad button{width:72px;height:72px}}
 .nextwrap{display:flex;align-items:flex-start;gap:8px}
 .mail{color:var(--ink-3);flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;margin-top:-3px}
 .mail:hover{background:var(--accent-soft);color:var(--accent-text)}
@@ -275,14 +294,20 @@ dialog menu{display:flex;justify-content:flex-end;gap:8px;padding:0;margin:22px 
 </head>
 <body data-view="jobs">
 <div class="gate" id="gate" hidden>
-  <form class="gate-card" id="gateForm">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset=".5" stop-color="#4f46e5"/><stop offset="1" stop-color="#0ea5a4"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#gg)"/><rect x="10" y="14.5" width="12" height="9" rx="2" fill="#fff"/><path d="M12.5 14.5v-2.5a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="#fff" stroke-width="2"/></svg>
-    <h1>Job Radar is locked</h1>
-    <p>Enter the passkey to continue.</p>
-    <label class="field"><span class="sr">Passkey</span><input id="gateKey" type="password" inputmode="numeric" autocomplete="off" placeholder="Passkey" required autofocus></label>
-    <button class="btn primary" id="gateBtn">Unlock</button>
-    <p class="gate-err" id="gateErr" role="alert"></p>
-  </form>
+  <div class="gate-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+  <section class="pin" id="pin" aria-label="Unlock Job Radar">
+    <svg class="pin-logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset=".5" stop-color="#4f46e5"/><stop offset="1" stop-color="#0ea5a4"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#gg)"/><circle cx="16" cy="16" r="9" fill="none" stroke="#fff" stroke-width="2" opacity=".45"/><circle cx="16" cy="16" r="4.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M16 16 23 9" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <h1>Job Radar</h1>
+    <p class="pin-sub" id="pinSub">Enter passcode</p>
+    <div class="pin-dots" id="pinDots" role="status" aria-label="0 of 4 digits entered"><i></i><i></i><i></i><i></i></div>
+    <div class="pin-pad" id="pinPad">
+      <button data-k="1">1</button><button data-k="2">2<small>ABC</small></button><button data-k="3">3<small>DEF</small></button>
+      <button data-k="4">4<small>GHI</small></button><button data-k="5">5<small>JKL</small></button><button data-k="6">6<small>MNO</small></button>
+      <button data-k="7">7<small>PQRS</small></button><button data-k="8">8<small>TUV</small></button><button data-k="9">9<small>WXYZ</small></button>
+      <span></span><button data-k="0">0</button>
+      <button data-k="del" class="pin-del" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m16 10-4 4m0-4 4 4"/></svg></button>
+    </div>
+  </section>
 </div>
 <header class="top">
   <div class="top-in">
@@ -843,8 +868,6 @@ function start() {
 const pbkdf2 = async (pass, salt, iter) => { const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveBits"]);
   return crypto.subtle.importKey("raw", await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: b64(salt), iterations: iter }, base, 256), "AES-GCM", false, ["decrypt"]); };
 const open = async (key, sealed) => new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(sealed.iv) }, key, b64(sealed.data)));
-// typed as 22122026, 22/12/2026, 22-12-2026 or 2026-12-22: all become 22122026
-const normKey = (v) => { const d = v.replace(/\D/g, ""); return d.length === 8 && /^20\d\d(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])$/.test(d) && !/^(0[1-9]|[12]\d|3[01])(0[1-9]|1[0-2])20\d\d$/.test(d) ? d.slice(6) + d.slice(4, 6) + d.slice(0, 4) : d; };
 async function openSite(code) {
   const E = window.JOBS_ENCRYPTED;
   for (const k of E.keys) {
@@ -864,18 +887,31 @@ async function gateUnlock(code) {
 }
 if (!D && window.JOBS_ENCRYPTED) {
   document.body.classList.add("locked"); $("#gate").hidden = false;
-  const remembered = sessionStorage.getItem("jr.gate");
-  (remembered ? gateUnlock(remembered) : Promise.resolve(false)).then((ok) => { if (!ok) { sessionStorage.removeItem("jr.gate"); $("#gateKey").focus(); } });
-  $("#gateForm").addEventListener("submit", async (e) => {
-    e.preventDefault(); $("#gateErr").textContent = ""; $("#gateBtn").disabled = true; $("#gateBtn").textContent = "Unlocking…";
-    const ok = await gateUnlock(normKey($("#gateKey").value));
-    $("#gateBtn").disabled = false; $("#gateBtn").textContent = "Unlock";
-    if (!ok) {
-      const stale = (Date.now() - new Date(window.JOBS_ENCRYPTED.published + "T00:00:00+05:30")) / 864e5 > 1.5;
-      $("#gateErr").textContent = stale ? `That didn't work. The site was last refreshed on ${window.JOBS_ENCRYPTED.published}, so a newer passkey can't open it yet.` : "That passkey didn't work.";
-      $("#gateKey").select();
-    }
+  const pinEl = $("#pin"), dotsEl = $("#pinDots");
+  let pin = "", busy = false;
+  const dots = () => { [...dotsEl.querySelectorAll("i")].forEach((d, i) => d.classList.toggle("on", i < pin.length)); dotsEl.setAttribute("aria-label", `${pin.length} of 4 digits entered`); };
+  const tryPin = async () => {
+    busy = true; pinEl.classList.add("busy"); $("#pinSub").textContent = "Unlocking…";
+    const ok = await gateUnlock(pin);
+    busy = false; pinEl.classList.remove("busy");
+    if (ok) return;
+    pinEl.classList.add("wrong"); $("#pinSub").textContent = "Wrong passcode";
+    setTimeout(() => { pinEl.classList.remove("wrong"); pin = ""; dots(); $("#pinSub").textContent = "Enter passcode"; }, 900);
+  };
+  const press = (k) => {
+    if (busy || pinEl.classList.contains("wrong")) return;
+    if (k === "del") pin = pin.slice(0, -1); else if (pin.length < 4) pin += k;
+    dots(); if (pin.length === 4) tryPin();
+  };
+  $("#pinPad").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) press(b.dataset.k); });
+  document.addEventListener("keydown", (e) => {
+    if (!document.body.classList.contains("locked")) return;
+    const k = /^[0-9]$/.test(e.key) ? e.key : e.key === "Backspace" ? "del" : null; if (!k) return;
+    e.preventDefault(); press(k);
+    const b = document.querySelector(`#pinPad [data-k="${k}"]`); if (b) { b.classList.add("down"); setTimeout(() => b.classList.remove("down"), 120); }
   });
+  const remembered = sessionStorage.getItem("jr.gate");
+  if (remembered) gateUnlock(remembered).then((ok) => ok || sessionStorage.removeItem("jr.gate"));
 } else start();
 </script>
 </body>
