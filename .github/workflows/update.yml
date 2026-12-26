@@ -5,7 +5,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-  pages: write
 concurrency:
   group: update-jobs
   cancel-in-progress: false
@@ -28,14 +27,10 @@ jobs:
           node src/fetch.mjs --cloud
           node src/lock-jobs.mjs jobs-data.js
       - name: Publish
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add jobs-data.js
           git commit -q -m "Update jobs $(TZ=Asia/Kolkata date '+%Y-%m-%d %H:%M')"
           # rejected only when the Mac published meanwhile: its list is newer, so leave it
-          git push -q || { echo "a newer list was just published"; exit 0; }
-          # pushes made by a workflow don't rebuild Pages by themselves
-          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          git push -q || echo "a newer list was just published"
