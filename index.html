@@ -254,6 +254,21 @@ body.locked > :not(.gate):not(script):not(.toast):not(dialog){display:none!impor
 .mail{color:var(--ink-3);flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;margin-top:-3px}
 .mail:hover{background:var(--accent-soft);color:var(--accent-text)}
 .mail svg{width:16px;height:16px}
+.chip[hidden]{display:none}
+.card > div{min-width:0}.card .t,.d-hero h2{overflow-wrap:anywhere}
+.newtag{font-weight:700;color:#fff;font-size:11px;border-radius:999px;padding:2px 8px;background:var(--accent)}
+.morebtn{display:block;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--accent-text);font:inherit;font-weight:600;font-size:13px;padding:12px 16px;text-align:left;cursor:pointer}
+.morebtn:hover{background:var(--hover)}
+.skills span.miss{background:transparent;border:1px dashed var(--line-2);color:var(--ink-3)}
+.why{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0 12px;color:var(--ink-3);font-size:12.5px}
+.why b{color:var(--ink-2);font-variant-numeric:tabular-nums;display:inline}
+.why .neg b{color:var(--bad)}
+.follow{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:14px;box-shadow:var(--shadow);padding:14px 16px;margin-bottom:16px}
+.follow h2{font-size:15px;margin:0 0 2px}.follow > p{margin:0 0 8px;color:var(--ink-3);font-size:13px}
+.follow ul{list-style:none;margin:0;padding:0}
+.follow li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.follow li > div{flex:1;min-width:180px}.follow li span{color:var(--ink-3);font-size:12.5px;display:block}
+.follow .btn{height:32px;font-size:12.5px;padding:0 12px}
 .stale{color:var(--warn);font-weight:600;font-size:11.5px;display:block;padding-left:6px}
 dialog{border:0;border-radius:20px;padding:0;width:min(520px,92vw);background:var(--card);color:var(--ink);box-shadow:var(--shadow-lg)}
 dialog[open]{animation:pop .16s ease-out}
@@ -375,6 +390,7 @@ dialog menu{display:flex;justify-content:flex-end;gap:8px;padding:0;margin:22px 
       <button class="btn primary" id="unlockBtn">Unlock</button>
       <p id="unlockErr" role="alert"></p>
     </form>
+    <section class="follow" id="follow" aria-label="Follow-up reminders" hidden></section>
     <div class="stats" id="stats"></div>
     <div class="panel">
       <div class="t-tools">
@@ -438,7 +454,7 @@ function ago(iso) {
   if (d < 30) return `${Math.floor(d / 7)} week${d < 14 ? "" : "s"} ago`;
   if (d < 365) return `${Math.floor(d / 30)} month${d < 60 ? "" : "s"} ago`; return `${Math.floor(d / 365)}+ years ago`;
 }
-const hoursOld = (j) => (j.posted ? (Date.now() - new Date(j.posted)) / 36e5 : Infinity);
+const hoursOld = (j) => (Date.now() - new Date(j.posted || j.firstSeen)) / 36e5; // no posting date: count from when it was first seen
 // A role can list several cities; Job Radar only keeps Bengaluru and Hyderabad ones, so file it under those first.
 const cityOf = (loc = "") => /bengaluru|bangalore/i.test(loc) ? "Bengaluru" : /hyderabad/i.test(loc) ? "Hyderabad" : /remote/i.test(loc) ? "Remote" : "Other";
 const sourceOf = (j) => j.via || "Company careers site";
@@ -475,11 +491,16 @@ function toast(msg, undo) {
 // ---------- state ----------
 const saved = new Set(store.get("jr.saved", []));
 const applied = new Set(store.get("jr.applied", []));
-const lastVisit = store.get("jr.lastVisit", null);
-const AGES = [["", "Any time"], ["24", "Past 24 hours"], ["72", "Past 3 days"], ["168", "Past week"], ["720", "Past month"]];
+// The visit before this one. Kept for the whole tab session, so a reload doesn't clear what's new.
+let lastVisit = null;
+try { lastVisit = sessionStorage.getItem("jr.prevVisit") || store.get("jr.lastVisit", null); if (lastVisit) sessionStorage.setItem("jr.prevVisit", lastVisit); } catch { lastVisit = store.get("jr.lastVisit", null); }
+const isNew = (j) => !!lastVisit && j.firstSeen > lastVisit;
+const PER_COMPANY = 5; // best-match order shows this many roles per company, then a "show more" row
+const expanded = new Set();
+const AGES = [["24", "Past 24 hours"], ["72", "Past 3 days"], ["168", "Past week"], ["720", "Past month"], ["2160", "Past 3 months"], ["", "Any time"]];
 const FITS = [["fits", "Fits your experience"], ["stretch", "Stretch"], ["unknown", "Experience not stated"], ["over", "Needs more experience"]];
-const DEFAULT_UI = { age: "", fits: ["fits", "stretch", "unknown"], srcs: [], cos: [], city: "", q: "", sort: "score", saved: false, fresh: false, showApplied: false };
-const ui = Object.assign({}, DEFAULT_UI, store.get("jr.ui3", {}));
+const DEFAULT_UI = { age: "2160", fits: ["fits", "stretch", "unknown"], srcs: [], cos: [], city: "", q: "", sort: "score", saved: false, fresh: false, showApplied: false };
+const ui = Object.assign({}, DEFAULT_UI, store.get("jr.ui4", {}));
 let selected = location.hash.slice(1) || null;
 
 // ---------- tracker store ----------
@@ -570,6 +591,7 @@ function init() {
   $("#cards").addEventListener("click", (e) => {
     const sv = e.target.closest(".save"); const card = e.target.closest(".card");
     if (sv) { toggleSave(sv.dataset.id); return; }
+    const more = e.target.closest(".morebtn"); if (more) { expanded.add(more.dataset.co); render(); return; }
     if (card) select(card.dataset.id, true);
   });
   $("#cards").addEventListener("keydown", (e) => {
@@ -612,13 +634,13 @@ $("#filters").addEventListener("change", (e) => {
   render();
 });
 
-function filtered() {
+function filtered(freshOnly = ui.fresh) {
   const q = ui.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const rows = D.jobs.filter((j) =>
     ui.fits.includes(j.fit) && (!ui.age || hoursOld(j) < +ui.age) && (!ui.city || j.city === ui.city) &&
     (!ui.srcs.length || ui.srcs.includes(j.source)) && (!ui.cos.length || ui.cos.includes(j.company)) &&
     (!ui.saved || saved.has(j.id)) && (ui.showApplied || !applied.has(j.id)) &&
-    (!ui.fresh || !lastVisit || j.firstSeen > lastVisit) &&
+    (!freshOnly || !lastVisit || isNew(j)) &&
     q.every((w) => `${j.title} ${j.company} ${j.location} ${j.skills.join(" ")}`.toLowerCase().includes(w)));
   const t = (x) => (x ? new Date(x).getTime() : 0);
   return rows.sort(ui.sort === "posted" ? (a, b) => t(b.posted) - t(a.posted) : ui.sort === "company" ? (a, b) => a.company.localeCompare(b.company) || b.score - a.score : (a, b) => b.score - a.score);
@@ -626,29 +648,39 @@ function filtered() {
 
 function pillState() {
   const set = (menu, on, label) => { const b = $(`.pill[data-menu=${menu}] > button`); b.classList.toggle("on", on); $("span", b).textContent = label; };
-  set("age", !!ui.age, ui.age ? AGES.find(([v]) => v === ui.age)[1] : "Date posted");
+  set("age", ui.age !== DEFAULT_UI.age, AGES.find(([v]) => v === ui.age)?.[1] ?? "Date posted");
   const defFit = ui.fits.length === 3 && !ui.fits.includes("over");
   set("fit", !defFit, defFit ? "Experience" : ui.fits.length === 1 ? FITS.find(([v]) => v === ui.fits[0])[1] : `Experience · ${ui.fits.length}`);
   set("src", ui.srcs.length > 0, ui.srcs.length === 1 ? ui.srcs[0] : ui.srcs.length ? `Source · ${ui.srcs.length}` : "Source");
   set("co", ui.cos.length > 0, ui.cos.length === 1 ? ui.cos[0] : ui.cos.length ? `Company · ${ui.cos.length}` : "Company");
   $("#f-saved").setAttribute("aria-pressed", ui.saved); $("#f-saved").textContent = saved.size ? `Saved · ${saved.size}` : "Saved";
   $("#f-new").setAttribute("aria-pressed", ui.fresh); $("#f-new").hidden = !lastVisit;
+  if (lastVisit) { const n = filtered(true).length; $("#f-new").textContent = `New since last visit · ${n}`; }
   $("#f-applied").setAttribute("aria-pressed", ui.showApplied);
 }
 
 function render() {
   if (!D) return;
-  store.set("jr.ui3", ui); pillState();
+  store.set("jr.ui4", ui); pillState();
   const rows = filtered();
   $("#listTitle").textContent = `Software engineering roles${ui.city ? ` in ${ui.city}` : ""}`;
   $("#count").textContent = `${plural(rows.length, "result")}${rows.length !== D.jobs.length ? ` of ${D.jobs.length}` : ""}`;
   if (!rows.some((j) => j.id === selected)) selected = rows[0]?.id ?? null;
-  $("#cards").innerHTML = rows.length ? rows.map(cardHTML).join("") : `<div class="empty"><h3>No matching roles</h3><p>Try a wider date range, another city, or press Reset.</p></div>`;
+  // no single company may fill the list, unless you search, filter by company or look at saved or new roles
+  const cap = ui.sort === "score" && !ui.q.trim() && !ui.cos.length && !ui.saved && !ui.fresh;
+  const total = rows.reduce((m, j) => (m[j.company] = (m[j.company] ?? 0) + 1, m), {}), shown = {};
+  const list = rows.map((j) => {
+    if (!cap || expanded.has(j.company)) return cardHTML(j);
+    const n = shown[j.company] = (shown[j.company] ?? 0) + 1, extra = total[j.company] - PER_COMPANY;
+    if (n > PER_COMPANY) return j.id === selected ? cardHTML(j) : "";
+    return cardHTML(j) + (n === PER_COMPANY && extra > 0 ? `<button class="morebtn" data-co="${esc(j.company)}">Show ${extra} more from ${esc(j.company)}</button>` : "");
+  }).join("");
+  $("#cards").innerHTML = rows.length ? list : `<div class="empty"><h3>No matching roles</h3><p>Try a wider date range, another city, or press Reset.</p></div>`;
   renderDetail();
 }
 
 function cardHTML(j) {
-  const sv = saved.has(j.id), ap = applied.has(j.id), fresh = hoursOld(j) < 24;
+  const sv = saved.has(j.id), ap = applied.has(j.id), fresh = j.posted && hoursOld(j) < 24;
   return `<div class="card${ap ? " is-applied" : ""}" role="option" tabindex="${j.id === selected ? 0 : -1}" data-id="${j.id}" aria-selected="${j.id === selected}">
     ${logo(j.company)}
     <div>
@@ -657,7 +689,7 @@ function cardHTML(j) {
       <div class="l">${esc(j.location)}</div>
       <div class="meta">
         ${ap ? '<span class="applied-tag">Applied</span>' : `<span class="fitdot fit-${j.fit}">${fitText(j)}</span>`}
-        <span class="score" title="Match score out of 100">${j.score}</span>
+        ${isNew(j) && !ap ? '<span class="newtag">New</span>' : ""}<span class="score" title="Match score out of 100">${j.score}</span>
         ${j.posted ? `<span class="${fresh ? "fresh" : ""}">${ago(j.posted)}</span>` : ""}
         ${j.via ? `<span>via ${esc(j.via)}</span>` : ""}
       </div>
@@ -702,9 +734,11 @@ function renderDetail() {
     <section class="box">
       <h3>How you match</h3>
       <div class="match-top"><div class="ring" style="--p:${j.score}" role="img" aria-label="Match score ${j.score} of 100"><b>${j.score}<small>/100</small></b></div>
-        <p><strong>${j.score >= 75 ? "Strong match" : j.score >= 55 ? "Good match" : j.score >= 40 ? "Partial match" : "Weak match"}</strong>Scored on your skills, years of experience and the role's level.</p></div>
+        <p><strong>${j.score >= 65 ? "Strong match" : j.score >= 50 ? "Good match" : j.score >= 35 ? "Partial match" : "Weak match"}</strong>Points: skills, experience, level and how recent it is.</p></div>
+      ${j.why ? `<div class="why">${[["Skills", j.why.skills], ["Experience", j.why.experience], ["Level", j.why.level], ["Backend role", j.why.role], ["Posting age", j.why.age]].filter(([, n]) => n).map(([l, n]) => `<span class="${n < 0 ? "neg" : ""}">${l} <b>${n > 0 ? "+" : "−"}${Math.abs(n)}</b></span>`).join("")}</div>` : ""}
       <div class="matchrow">${j.skills.length ? I.ok : I.mid}<div><b>${j.skills.length ? `${plural(j.skills.length, "skill")} from your resume` : "No resume skills found in the posting"}</b>
         ${j.skills.length ? `<div class="skills">${j.skills.map((k) => `<span>${esc(k)}</span>`).join("")}</div>` : `<span>${j.summary ? "Read the posting to judge the fit." : "Only the title came with this role, so open the posting."}</span>`}</div></div>
+      ${j.missing?.length ? `<div class="matchrow">${I.mid}<div><b>${plural(j.missing.length, "skill")} mentioned that ${j.missing.length === 1 ? "isn't" : "aren't"} on your resume</b><div class="skills">${j.missing.map((k) => `<span class="miss">${esc(k)}</span>`).join("")}</div></div></div>` : ""}
       <div class="matchrow">${expRow}</div>
       <div class="matchrow">${j.level === "senior" ? I.mid : I.ok}<div><b>${lvl}</b><span>${j.level === "mid" ? "Matches an SDE 2 / SWE II search." : j.level === "senior" ? "Often wants 4+ years." : ""}</span></div></div>
     </section>
@@ -743,7 +777,33 @@ function trackerBadge() {
 }
 const daysSince = (d) => Math.floor((Date.now() - new Date(d + "T00:00")) / 864e5);
 
+// ---------- follow-up reminders ----------
+// Applications with no news for a week. After a month a nudge rarely helps, so those drop off this list.
+const FOLLOW_AFTER = 7, FOLLOW_UNTIL = 30;
+const quietDays = (a) => { const last = [a.updated, a.applied, a.followed].filter(Boolean).sort().at(-1); return last ? daysSince(last) : 0; };
+const needsFollowUp = (a) => ["Applied", "In process", "Waiting on recruiter", "Awaiting decision"].includes(a.status) && quietDays(a) >= FOLLOW_AFTER && quietDays(a) <= FOLLOW_UNTIL;
+let followAll = false;
+function renderFollowUps() {
+  const order = { "Awaiting decision": 0, "In process": 1, "Waiting on recruiter": 1, Applied: 2 };
+  const due = apps.filter(needsFollowUp).sort((a, b) => order[a.status] - order[b.status] || quietDays(b) - quietDays(a));
+  const el = $("#follow"); el.hidden = !due.length; if (!due.length) return;
+  const list = followAll ? due : due.slice(0, 4);
+  el.innerHTML = `<h2>${plural(due.length, "application")} to follow up</h2><p>No news for ${FOLLOW_AFTER} days or more. Marking one done reminds you again in a week if it's still quiet.</p>
+    <ul>${list.map((a) => `<li data-id="${esc(a.id)}"><div><b>${esc(a.company)}</b><span>${esc(a.role)} · ${esc(a.status)} · quiet for ${quietDays(a)} days</span></div>${a.mail ? `<a class="btn" href="${esc(a.mail)}" target="_blank" rel="noopener">Open email</a>` : ""}<button class="btn" data-followed>Followed up</button></li>`).join("")}</ul>
+    ${due.length > 4 ? `<button class="morebtn" style="border:0;padding:8px 0 0" data-followall>${followAll ? "Show fewer" : `Show ${due.length - 4} more`}</button>` : ""}`;
+}
+$("#follow").addEventListener("click", (e) => {
+  if (e.target.closest("[data-followall]")) { followAll = !followAll; renderFollowUps(); return; }
+  if (!e.target.closest("[data-followed]")) return;
+  const a = apps.find((x) => x.id === e.target.closest("li").dataset.id); if (!a) return;
+  const was = { followed: a.followed, next: a.next };
+  a.followed = today(); a.next = `Followed up ${new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`;
+  saveApps(); renderTracker();
+  toast(`${a.company}: reminder set for a week from now`, () => { Object.assign(a, was); saveApps(); renderTracker(); });
+});
+
 function renderTracker() {
+  renderFollowUps();
   const counts = Object.fromEntries(STATUSES.map(([l]) => [l, apps.filter((a) => a.status === l).length]));
   $("#stats").innerHTML = STATUSES.map(([l, , c]) => `<button class="stat" style="--c:${c}" data-s="${esc(l)}" aria-pressed="${tstate.status === l}"><b>${counts[l]}</b><span>${l}</span></button>`).join("");
   const heard = apps.filter((a) => a.status !== "Applied").length;
@@ -874,7 +934,8 @@ async function openSite(code) {
     try {
       const dataKey = await open(await pbkdf2(code, k.salt, E.iter), k);
       const key = await crypto.subtle.importKey("raw", dataKey, "AES-GCM", false, ["decrypt"]);
-      return JSON.parse(new TextDecoder().decode(await open(key, E)));
+      const plain = await open(key, E);
+      return JSON.parse(E.gz ? await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).text() : new TextDecoder().decode(plain));
     } catch {}
   }
   return null;

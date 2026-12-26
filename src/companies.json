@@ -1,0 +1,112 @@
+{
+  "greenhouse": {
+    "agoda": "Agoda",
+    "airbnb": "Airbnb",
+    "coinbase": "Coinbase",
+    "databricks": "Databricks",
+    "datadog": "Datadog",
+    "druva": "Druva",
+    "elastic": "Elastic",
+    "figma": "Figma",
+    "gitlab": "GitLab",
+    "groww": "Groww",
+    "hackerrank": "HackerRank",
+    "inmobi": "InMobi",
+    "mongodb": "MongoDB",
+    "netskope": "Netskope",
+    "newrelic": "New Relic",
+    "okta": "Okta",
+    "purestorage": "Pure Storage",
+    "razorpaysoftwareprivatelimited": "Razorpay",
+    "rubrik": "Rubrik",
+    "samsara": "Samsara",
+    "stripe": "Stripe",
+    "sumologic": "Sumo Logic",
+    "toast": "Toast",
+    "twilio": "Twilio",
+    "zscaler": "Zscaler",
+    "cloudflare": "Cloudflare",
+    "fivetran": "Fivetran",
+    "gleanwork": "Glean",
+    "celonis": "Celonis",
+    "truecaller": "Truecaller",
+    "project44": "project44",
+    "sigmoid": "Sigmoid",
+    "zenoti": "Zenoti",
+    "roku": "Roku",
+    "starburst": "Starburst",
+    "zoominfo": "ZoomInfo"
+  },
+  "lever": {
+    "cred": "CRED",
+    "fampay": "FamPay",
+    "hevodata": "Hevo Data",
+    "meesho": "Meesho",
+    "mindtickle": "Mindtickle",
+    "nium": "Nium",
+    "palantir": "Palantir",
+    "paytm": "Paytm",
+    "spotify": "Spotify",
+    "zeta": "Zeta",
+    "acceldata": "Acceldata",
+    "matillion": "Matillion"
+  },
+  "ashby": {
+    "atlan": "Atlan",
+    "linear": "Linear",
+    "notion": "Notion",
+    "openai": "OpenAI",
+    "plaid": "Plaid",
+    "ramp": "Ramp",
+    "replit": "Replit",
+    "sarvam": "Sarvam AI",
+    "supabase": "Supabase",
+    "cerebras": "Cerebras",
+    "servicetitan": "ServiceTitan",
+    "snowflake": "Snowflake",
+    "tekion": "Tekion",
+    "kong": "Kong",
+    "verint": "Verint"
+  },
+  "smartrecruiters": {
+    "Freshworks": "Freshworks",
+    "ServiceNow": "ServiceNow",
+    "Swiggy": "Swiggy",
+    "Wise": "Wise",
+    "BoschGroup": "Bosch",
+    "AristaNetworks": "Arista Networks",
+    "Experian": "Experian",
+    "Grab": "Grab",
+    "Unacademy": "Unacademy"
+  },
+  "amazon": {
+    "queries": [
+      "software development engineer",
+      "software engineer"
+    ]
+  },
+  "linkedin": {
+    "queries": [
+      "software engineer",
+      "backend engineer"
+    ],
+    "locations": [
+      "Bengaluru, Karnataka, India",
+      "Hyderabad, Telangana, India"
+    ],
+    "pastDays": 7,
+    "pages": 3,
+    "maxDetails": 40
+  },
+  "wellfound": {
+    "roles": [
+      "software-engineer",
+      "backend-engineer",
+      "full-stack-engineer"
+    ],
+    "cities": [
+      "bangalore",
+      "hyderabad"
+    ]
+  }
+}
