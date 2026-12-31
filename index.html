@@ -508,12 +508,18 @@ function mergeFile(F) {
   const synced = store.get("jr.trackerSync", {});
   const norm = (s) => (s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
   const firstFill = apps.length === 0;
+  // a row the tracker later found to be a duplicate: remove it here too, unless you have changed its name
+  const gone = (a) => (F.dropped ?? []).some((d) => (a.id === d.id || a.fileId === d.id) && norm(a.company) === norm(d.company) && norm(a.role) === norm(d.role));
+  apps = apps.filter((a) => !gone(a));
   for (const f of F.rows) {
     if (deletedIds.has(f.id) || (synced[f.id] ?? -1) >= (f.rev ?? 0)) continue;
     let a = apps.find((x) => x.id === f.id || x.fileId === f.id);
     // the same application under another id: imported from a CSV, or marked applied here before Gmail confirmed it
     if (!a) a = apps.find((x) => !x.fileId && norm(x.company) === norm(f.company) && norm(x.role) === norm(f.role));
     if (!a) a = apps.find((x) => !x.fileId && x.jobId && norm(x.company) === norm(f.company) && f.role.split(/\W+/).filter((w) => w.length > 2 && x.role.toLowerCase().includes(w.toLowerCase())).length >= 2);
+    if (!a && f.was) a = apps.find((x) => !x.fileId && norm(x.company) === norm(f.was.company) && norm(x.role) === norm(f.was.role));
+    // the tracker corrected a name it had misread: take it, unless you had already typed your own
+    if (a && f.was) for (const k of ["company", "role", "applied"]) if (k in f.was && a[k] === f.was[k]) a[k] = f[k];
     if (!a) { apps.push({ ...f, fileId: f.id }); if (!firstFill && f.rev) gmailNews.push(`New: ${f.company}`); }
     else if (f.rev && f.status !== a.status) { const was = a.status; Object.assign(a, { status: f.status, updated: f.updated, next: f.next, mail: f.mail, fileId: f.id }); gmailNews.push(`${a.company}: ${was} → ${f.status}`); }
     else Object.assign(a, { fileId: f.id, mail: a.mail ?? f.mail });
