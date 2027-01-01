@@ -342,7 +342,9 @@ if (!answered.size) { console.error("No source answered: keeping the last list")
 const live = new Set(jobs.map((j) => j.url));
 for (const [k, v] of Object.entries(seen)) if (!live.has(k) && now - new Date(v) > 60 * 864e5) delete seen[k];
 
-const payload = { generatedAt: runAt, myYears, stats: stats.sort((a, b) => b.kept - a.kept), jobs, seen };
+// the channel the page's "Search now" button uses (listen.mjs on the Mac); a cloud run passes on the one it finds
+const signal = (await readFile(`${process.env.HOME}/.config/job-radar/search-signal`, "utf8").catch(() => "")).trim() || published?.signal || null;
+const payload = { generatedAt: runAt, myYears, signal, stats: stats.sort((a, b) => b.kept - a.kept), jobs, seen };
 await mkdir(new URL("public/", root), { recursive: true });
 await mkdir(new URL("data/", root), { recursive: true });
 await writeFile(new URL("public/jobs.js", root), `window.JOB_DATA = ${JSON.stringify(payload)};\n`);

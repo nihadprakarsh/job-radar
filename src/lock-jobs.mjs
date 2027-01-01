@@ -1,7 +1,7 @@
 // Locks the job list for the public site:  node lock-jobs.mjs <out-file>
 // The passcode is in ~/.config/job-radar/site-passcode (on this Mac), and in the site repo's Actions secret SITE_PASSCODE for the cloud run. The list is encrypted with a random key,
 // and that key is wrapped with the passcode. A 4-digit code keeps casual visitors out, not a determined one:
-// the tracker stays under your own strong passphrase (encrypt.mjs).
+// the tracker is locked with the same code (encrypt.mjs).
 import { readFile, writeFile } from "node:fs/promises";
 import { pbkdf2Sync, randomBytes, createCipheriv } from "node:crypto";
 import { gzipSync } from "node:zlib";

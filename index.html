@@ -57,10 +57,22 @@ h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.01em;text-w
 .nav button:hover{color:#fff}
 .nav button[aria-current="page"]{background:var(--band-2);color:#fff}
 .badge{background:var(--signal);color:#2c2000;border-radius:10px;font:700 12px/20px "Figtree",sans-serif;padding:0 7px;min-width:20px;text-align:center}
-.theme{margin-left:auto;border:0;background:none;color:var(--band-ink);width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.go{height:42px;border:0;border-radius:21px;padding:0 18px 0 15px;background:var(--signal);color:#2c2000;font-weight:700;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.go:hover{background:color-mix(in srgb,var(--signal) 82%,#fff)}
+.go svg{width:18px;height:18px}
+.go[aria-disabled="true"]{background:var(--band-2);color:#fff;cursor:default}
+.go[aria-disabled="true"] svg{animation:turn 1.1s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+.go-say{color:var(--band-ink);text-align:right;font-size:14.5px;line-height:1.35;flex:1;min-width:0}
+.ask{position:fixed;right:28px;bottom:28px;z-index:110;width:min(420px,calc(100vw - 32px));background:var(--surface);border-radius:24px;box-shadow:var(--lift),0 0 0 1px var(--line);padding:22px}
+.ask h3{font-size:20px}
+.ask p{color:var(--ink-2);margin-top:4px}
+.ask div{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.ask .btn{height:42px;padding:0 16px;font-size:14.5px}
+.theme{margin-left:-14px;border:0;background:none;color:var(--band-ink);width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
 .theme:hover{background:var(--band-2);color:#fff}
 .theme svg{width:20px;height:20px}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:40px;align-items:end;min-height:262px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:40px;align-items:end;min-height:276px}
 .hero-say{padding:8px 0 40px;align-self:center}
 .hero h1{font-size:clamp(34px,4.4vw,56px);line-height:1.02;letter-spacing:-.025em}
 .hero-sub{color:var(--band-ink);font-size:17px;margin-top:12px;max-width:52ch}
@@ -74,7 +86,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.01em;text-w
 .field option{background:var(--surface);color:var(--ink)}
 .field.loc{flex:0 0 200px;position:relative}
 .field.loc::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--line)}
-.radar{position:relative;align-self:end}
+.radar{position:relative;align-self:end;padding-top:26px}
 .radar svg{display:block;width:100%;height:auto;overflow:visible}
 .radar .ring{fill:#fff;fill-opacity:.055}
 .radar .base{stroke:#fff;stroke-opacity:.16}
@@ -85,7 +97,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.01em;text-w
 .blip.sel{fill-opacity:1;r:8px;stroke:#fff;stroke-width:3px}
 .sweep{transform-origin:260px 262px;animation:sweep 1.7s cubic-bezier(.45,.05,.35,1) both;pointer-events:none}
 @keyframes sweep{from{transform:rotate(-95deg);opacity:1}85%{opacity:1}to{transform:rotate(95deg);opacity:0}}
-.radar p{position:absolute;left:0;right:0;top:-26px;text-align:center;color:var(--band-ink);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.radar p{position:absolute;left:0;right:0;top:-4px;text-align:center;color:var(--band-ink);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .radar p b{color:#fff;font-weight:600}
 
 /* filters */
@@ -129,13 +141,15 @@ h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.01em;text-w
 .fit-fits{color:var(--good);font-weight:600} .fit-stretch{color:var(--warn);font-weight:600} .fit-over{color:var(--bad);font-weight:600}
 .pay{color:var(--ink);font-weight:600}
 .newtag{background:var(--signal);color:#2c2000;font-weight:700;font-size:12px;border-radius:7px;padding:0 7px;line-height:20px}
-.side{display:flex;flex-direction:column;align-items:center;gap:4px}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.side div{display:flex;margin-right:-8px}
+.side .score{padding-right:3px}
 .score{font:600 23px/1 var(--display);font-variant-numeric:tabular-nums;color:var(--ink-3)}
 .score.hi{color:var(--accent)}
-.save{background:none;border:0;color:var(--ink-3);width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
-.save:hover{background:var(--accent-soft);color:var(--accent)}
+.save,.tick{background:none;border:0;color:var(--ink-3);width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
+.save:hover,.tick:hover{background:var(--accent-soft);color:var(--accent)}
 .save[aria-pressed="true"]{color:var(--accent)}
-.save svg{width:19px;height:19px}
+.save svg,.tick svg{width:19px;height:19px}
 .card.is-applied .t,.card.is-applied .logo{opacity:.55}
 .morebtn{border:0;background:none;color:var(--accent);font-weight:600;font-size:14px;padding:8px 18px 16px 80px;text-align:left;width:100%}
 .morebtn:hover{text-decoration:underline}
@@ -285,6 +299,8 @@ body.locked > :not(.gate):not(script){display:none!important}
   body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
   .top{height:62px}
   .brand{font-size:19px} .brand svg{width:30px;height:30px}
+  .go{height:38px;padding:0 14px 0 12px;font-size:14px} .top{gap:14px} .theme{margin-left:-6px} .top{height:auto;min-height:62px;flex-wrap:wrap} .brand{margin-right:auto} .go-say{order:9;flex:0 0 100%;text-align:left;margin-top:-6px;padding-bottom:10px} .go-say:empty{display:none}
+  .ask{right:16px;bottom:calc(82px + env(safe-area-inset-bottom))} body.show-detail .ask{bottom:calc(80px + env(safe-area-inset-bottom))}
   .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);padding:6px 18px calc(6px + env(safe-area-inset-bottom));gap:8px;box-shadow:0 -1px 0 var(--line)}
   .nav button,.nav button[aria-current="page"]{flex:1;flex-direction:column;justify-content:center;gap:2px;height:54px;font-size:13px;color:var(--ink-3);background:none;position:relative}
   .nav button svg{display:block}
@@ -314,7 +330,9 @@ body.locked > :not(.gate):not(script){display:none!important}
   .facts{grid-template-columns:1fr 1fr}
   .actions{position:fixed;left:0;right:0;bottom:0;margin:0;padding:10px 18px calc(12px + env(safe-area-inset-bottom));background:var(--surface);flex-wrap:nowrap;z-index:30;box-shadow:0 -1px 0 var(--line)}
   .actions .primary{flex:1}
-  .actions .btn{padding:0 15px;font-size:14px}
+  .actions{gap:7px} .actions .btn{padding:0 13px;font-size:14px}
+  .actions .ico span{display:none} .actions .ico{width:44px;padding:0;flex:none}
+  .ask{padding:20px} .ask div{gap:6px;flex-wrap:nowrap} .ask .btn{padding:0 12px;font-size:14px;flex:1 1 auto;white-space:nowrap}
   .toast{bottom:calc(138px + env(safe-area-inset-bottom))}
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 10px}
   .tracker{padding-block:22px 40px}
@@ -359,6 +377,8 @@ body.locked > :not(.gate):not(script){display:none!important}
       <button data-view="jobs" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12.5h18"/></svg>Jobs</button>
       <button data-view="tracker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 1.5 1.5L8 5M4 12.5 5.5 14 8 11.5M4 19l1.5 1.5L8 18M12 6.5h8M12 13h8M12 19.5h8"/></svg>Tracker<i class="badge" id="trackBadge" style="font-style:normal" hidden></i></button>
     </nav>
+    <p class="go-say" id="searchSay" role="status"></p>
+    <button class="go" id="searchNow" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5A8 8 0 1 0 18 17.3M20 5v6.5h-6.5"/></svg><span>Search now</span></button>
     <button class="theme" id="theme" aria-label="Switch light or dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
   </div>
   <div class="hero only-jobs">
@@ -386,6 +406,7 @@ body.locked > :not(.gate):not(script){display:none!important}
   <button class="chip" id="f-new" aria-pressed="false">New</button>
   <button class="chip" id="f-pay" aria-pressed="false">Salary stated</button>
   <button class="chip" id="f-saved" aria-pressed="false">Saved</button>
+  <button class="chip" id="f-done" aria-pressed="false" hidden>Ticked off</button>
   <button class="chip" id="f-applied" aria-pressed="false">Show applied</button>
   <button class="reset" id="reset" hidden>Reset filters</button>
   <label class="sort">Sort by <select id="sort"><option value="score">Best match</option><option value="posted">Most recent</option><option value="company">Company</option></select></label>
@@ -426,11 +447,12 @@ body.locked > :not(.gate):not(script){display:none!important}
   <label for="d-next">Next step</label><input id="d-next" placeholder="Wait">
   <menu><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Add application</button></menu>
 </form></dialog>
+<section class="ask" id="ask" aria-label="Did you apply?" hidden></section>
 <div class="toast" id="toast" role="status"><span></span><button hidden>Undo</button></div>
 
 <script>
 // what differs between the two radars
-const R = {"prefix":"jr.","gmailTracker":true,"roleMax":3,"minPay":null};
+const R = {"prefix":"jr.","gmailTracker":true,"roleMax":3,"minPay":null,"relay":null};
 const P = R.prefix; // everything this page saves in the browser starts with this
 document.write('<script src="' + (/^(localhost|127\.|\[::1\])/.test(location.hostname) || location.protocol === "file:" ? "jobs.js" : "jobs-data.js") + '?t=' + Date.now() + '"><\/script>' + (R.gmailTracker ? '<script src="tracker-seed.js"><\/script><script src="tracker-data.js?t=' + Date.now() + '"><\/script>' : ""));
 </script>
@@ -453,6 +475,8 @@ const I = {
   no: '<svg viewBox="0 0 24 24" fill="none" stroke="var(--bad)" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>',
   trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
   mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>',
+  cross: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
+  undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5 4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>',
 };
 
@@ -506,6 +530,9 @@ function toast(msg, undo) {
 // ---------- state ----------
 const saved = new Set(store.get(P + "saved", []));
 const applied = new Set(store.get(P + "applied", []));
+// Roles you are finished with: opened, or dismissed with the cross. id → day, forgotten after 120 days (postings are gone by then).
+const done = new Map(Object.entries(store.get(P + "done", {})).filter(([, d]) => Date.now() - new Date(d) < 120 * 864e5));
+const saveDone = () => store.set(P + "done", Object.fromEntries(done));
 // The visit before this one. Kept for the whole tab session, so a reload doesn't clear what's new.
 let lastVisit = null;
 try { lastVisit = sessionStorage.getItem(P + "prevVisit") || store.get(P + "lastVisit", null); if (lastVisit) sessionStorage.setItem(P + "prevVisit", lastVisit); } catch { lastVisit = store.get(P + "lastVisit", null); }
@@ -514,7 +541,7 @@ const PER_COMPANY = 5; // best-match order shows this many roles per company, th
 const expanded = new Set();
 const AGES = [["24", "Past 24 hours"], ["72", "Past 3 days"], ["168", "Past week"], ["720", "Past month"], ["2160", "Past 3 months"], ["", "Any time"]];
 const FITS = [["fits", "Fits your experience"], ["stretch", "A stretch"], ["unknown", "Experience not stated"], ["over", "Needs more experience"]];
-const DEFAULT_UI = { age: "2160", fits: ["fits", "stretch", "unknown"], srcs: [], cos: [], city: "", q: "", sort: "score", saved: false, fresh: false, showApplied: false, pay: false };
+const DEFAULT_UI = { age: "2160", fits: ["fits", "stretch", "unknown"], srcs: [], cos: [], city: "", q: "", sort: "score", saved: false, fresh: false, showApplied: false, pay: false, done: false };
 const ui = Object.assign({}, DEFAULT_UI, store.get(P + "ui4", {}));
 let selected = location.hash.slice(1) || null;
 
@@ -604,6 +631,7 @@ function showData() {
   if (!cities.includes(ui.city)) ui.city = "";
   $("#city").value = ui.city; $("#sort").value = ui.sort; $("#q").value = ui.q;
 
+  $("#searchNow").hidden = !(R.relay && D.signal);
   buildMenus();
   store.set(P + "lastVisit", D.generatedAt);
 }
@@ -613,11 +641,12 @@ function init() {
   $("#q").addEventListener("input", () => { ui.q = $("#q").value; render(); });
   $("#city").addEventListener("change", () => { ui.city = $("#city").value; render(); });
   $("#sort").addEventListener("change", () => { ui.sort = $("#sort").value; render(); });
-  for (const [id, k] of [["#f-saved", "saved"], ["#f-new", "fresh"], ["#f-applied", "showApplied"], ["#f-pay", "pay"]])
+  for (const [id, k] of [["#f-saved", "saved"], ["#f-new", "fresh"], ["#f-applied", "showApplied"], ["#f-pay", "pay"], ["#f-done", "done"]])
     $(id).addEventListener("click", () => { ui[k] = !ui[k]; render(); });
   $("#reset").addEventListener("click", () => { Object.assign(ui, DEFAULT_UI, { sort: ui.sort }); $("#q").value = ""; $("#city").value = ""; buildMenus(); render(); });
 
   $("#cards").addEventListener("click", (e) => {
+    const tk = e.target.closest(".tick"); if (tk) { done.has(tk.dataset.id) ? putBack(tk.dataset.id) : tickOff(tk.dataset.id); return; }
     const sv = e.target.closest(".save"); const card = e.target.closest(".card");
     if (sv) { toggleSave(sv.dataset.id); return; }
     const more = e.target.closest(".morebtn"); if (more) { expanded.add(more.dataset.co); render(); return; }
@@ -635,6 +664,7 @@ function init() {
     const b = e.target.closest("[data-act]"); if (!b) return;
     if (b.dataset.act === "save") toggleSave(b.dataset.id);
     if (b.dataset.act === "applied") toggleApplied(b.dataset.id);
+    if (b.dataset.act === "tick") done.has(b.dataset.id) ? putBack(b.dataset.id) : tickOff(b.dataset.id);
     if (b.dataset.act === "back") closeDetail();
   });
 }
@@ -667,7 +697,7 @@ function filtered(freshOnly = ui.fresh) {
   const rows = D.jobs.filter((j) =>
     ui.fits.includes(j.fit) && (!ui.age || hoursOld(j) < +ui.age) && (!ui.city || j.cities.includes(ui.city)) && (!ui.pay || j.pay) &&
     (!ui.srcs.length || ui.srcs.includes(j.source)) && (!ui.cos.length || ui.cos.includes(j.company)) &&
-    (!ui.saved || saved.has(j.id)) && (ui.showApplied || !applied.has(j.id)) &&
+    (!ui.saved || saved.has(j.id)) && (ui.done ? done.has(j.id) : ui.saved || !done.has(j.id)) && (ui.showApplied || ui.done || !applied.has(j.id)) &&
     (!freshOnly || !lastVisit || isNew(j)) &&
     q.every((w) => `${j.title} ${j.company} ${j.location} ${j.skills.join(" ")}`.toLowerCase().includes(w)));
   const t = (x) => (x ? new Date(x).getTime() : 0);
@@ -686,6 +716,8 @@ function pillState() {
   if (lastVisit) { const n = filtered(true).length; $("#f-new").textContent = `New since last visit ${n}`; $("#f-new").hidden = !n && !ui.fresh; }
   $("#f-applied").setAttribute("aria-pressed", ui.showApplied);
   $("#f-pay").hidden = !R.minPay; $("#f-pay").setAttribute("aria-pressed", ui.pay); $("#f-pay").textContent = `Salary stated ${D.jobs.filter((j) => j.pay).length}`;
+  const ticked = D.jobs.filter((j) => done.has(j.id)).length;
+  $("#f-done").hidden = !ticked && !ui.done; $("#f-done").setAttribute("aria-pressed", ui.done); $("#f-done").textContent = `Ticked off ${ticked}`;
   $("#reset").hidden = Object.keys(DEFAULT_UI).every((k) => k === "sort" || JSON.stringify(ui[k]) === JSON.stringify(DEFAULT_UI[k]));
 }
 
@@ -763,7 +795,7 @@ function cardHTML(j) {
       </div>
     </div>
     <div class="side"><span class="score${j.score >= 65 ? " hi" : ""}" title="Match score out of 100">${j.score}</span>
-    <button class="save" data-id="${j.id}" aria-pressed="${sv}" aria-label="${sv ? "Unsave" : "Save"} ${esc(j.title)}">${sv ? I.saved : I.save}</button></div>
+    <div><button class="save" data-id="${j.id}" aria-pressed="${sv}" aria-label="${sv ? "Unsave" : "Save"} ${esc(j.title)}" title="${sv ? "Unsave" : "Save"}">${sv ? I.saved : I.save}</button><button class="tick" data-id="${j.id}" aria-label="${done.has(j.id) ? "Put back" : "Tick off"} ${esc(j.title)}" title="${done.has(j.id) ? "Put back in the list" : "Tick off: remove from the list"}">${done.has(j.id) ? I.undo : I.cross}</button></div></div>
   </div>`;
 }
 
@@ -799,9 +831,10 @@ function renderDetail() {
       ${fact("Posted", j.posted ? ago(j.posted) : "No date given", `${j.via ? `Found on ${esc(j.via)}` : "On the company's own site"}${j.openings > 1 ? `, ${j.openings} openings` : ""}`)}
     </dl>
     <div class="actions">
-      <a class="btn primary" href="${esc(j.url)}" target="_blank" rel="noopener">Apply ${I.out}</a>
-      <button class="btn" data-act="save" data-id="${j.id}" aria-pressed="${sv}">${sv ? I.saved : I.save}${sv ? "Saved" : "Save"}</button>
+      <a class="btn primary" data-open="${j.id}" href="${esc(j.url)}" target="_blank" rel="noopener">Apply ${I.out}</a>
       <button class="btn" data-act="applied" data-id="${j.id}" aria-pressed="${ap}">${I.check}${ap ? "Applied" : "Mark as applied"}</button>
+      <button class="btn ico" data-act="save" data-id="${j.id}" aria-pressed="${sv}" aria-label="${sv ? "Saved" : "Save"}">${sv ? I.saved : I.save}<span>${sv ? "Saved" : "Save"}</span></button>
+      <button class="btn ico" data-act="tick" data-id="${j.id}" aria-label="${done.has(j.id) ? "Put back" : "Tick off"}">${done.has(j.id) ? I.undo : I.cross}<span>${done.has(j.id) ? "Put back" : "Tick off"}</span></button>
     </div>
     <section class="sec">
       <h3>${{ "Strong matches": "Strong match", "Good matches": "Good match", "Partial matches": "Partial match", "Long shots": "Long shot" }[bandOf(j.score)]}, ${j.score} out of 100</h3>
@@ -812,10 +845,85 @@ function renderDetail() {
     <section class="sec about">
       <h3>About the job</h3>
       <p>${j.summary ? `${esc(j.summary)}${j.summary.length >= 900 ? "…" : ""}` : "No description came with this role."}</p>
-      <a href="${esc(j.url)}" target="_blank" rel="noopener">Read the full posting ${j.via ? `on ${esc(j.via)}` : `at ${esc(j.company)}`}</a>
+      <a data-open="${j.id}" href="${esc(j.url)}" target="_blank" rel="noopener">Read the full posting ${j.via ? `on ${esc(j.via)}` : `at ${esc(j.company)}`}</a>
     </section>
   </div>`;
 }
+
+// ---------- ticking roles off ----------
+// Opening a posting, or its cross, takes the role out of the list. "Ticked off" shows them again, and each can be put back.
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+async function tickOff(id, opened) {
+  const j = D.jobs.find((x) => x.id === id); if (!j || done.has(id)) return;
+  const rows = filtered(), i = rows.findIndex((x) => x.id === id), y = scrollY;
+  const card = $$(".card", $("#cards")).find((c) => c.dataset.id === id);
+  done.set(id, today()); saveDone();
+  if (card && !calm() && !document.hidden) await Promise.race([card.animate([{ height: `${card.offsetHeight}px`, opacity: 1 }, { height: 0, paddingBlock: 0, opacity: 0 }], { duration: 190, easing: "ease-in" }).finished.catch(() => {}), new Promise((ok) => setTimeout(ok, 260))]);
+  if (selected === id) selected = (rows[i + 1] ?? rows[i - 1])?.id ?? null;
+  if (document.body.classList.contains("show-detail") && !opened) closeDetail(); else if (opened && phone()) closeDetail();
+  const at = phone() ? scrollY : y; render(); scrollTo(0, at);
+  if (!opened) toast(`Ticked off ${j.title} at ${j.company}`, () => putBack(id));
+}
+function putBack(id) { done.delete(id); saveDone(); asks = asks.filter((a) => a.id !== id); store.set(P + "asks", asks); renderAsk(); const y = scrollY; render(); scrollTo(0, y); }
+// After a posting was opened: one question, so the tracker fills itself. Kept until answered, also across visits.
+let asks = store.get(P + "asks", []);
+function renderAsk() {
+  const a = asks.at(-1), el = $("#ask"); el.hidden = !a; if (!a) return;
+  el.innerHTML = `<h3>Did you apply?</h3><p>${esc(a.title)} at ${esc(a.company)}</p><div><button class="btn primary" data-a="yes">I applied</button><button class="btn" data-a="later">Save for later</button><button class="btn" data-a="no">Not for me</button></div>`;
+}
+$("#ask").addEventListener("click", (e) => {
+  const what = e.target.closest("[data-a]")?.dataset.a; if (!what) return;
+  const a = asks.pop(); store.set(P + "asks", asks); renderAsk();
+  if (what === "yes" && !applied.has(a.id)) markApplied(a);
+  if (what === "later") { saved.add(a.id); store.set(P + "saved", [...saved]); render(); toast("Saved. Find it under Saved."); }
+});
+for (const kind of ["click", "auxclick"]) document.addEventListener(kind, (e) => {
+  const link = e.target.closest?.("a[data-open]"); if (!link || e.button === 2) return;
+  const j = D.jobs.find((x) => x.id === link.dataset.open); if (!j) return;
+  setTimeout(() => { // after the browser has opened the posting
+    if (!applied.has(j.id)) { asks = [...asks.filter((a) => a.id !== j.id), { id: j.id, title: j.title, company: j.company, url: j.url }].slice(-10); store.set(P + "asks", asks); }
+    tickOff(j.id, true); renderAsk();
+  });
+});
+
+// ---------- search now ----------
+// Asks the Mac (listen.mjs) to run the normal update, then waits for the new list to reach the site.
+let searching = false;
+const searchSay = (t) => { $("#searchSay").textContent = t; };
+async function searchNow() {
+  if (searching || !D) return;
+  searching = true; const btn = $("#searchNow"); btn.setAttribute("aria-disabled", "true"); $("span", btn).textContent = "Searching…";
+  searchSay("Asking the Mac to search…");
+  const id = Math.random().toString(36).slice(2, 12).padEnd(8, "0"), url = `${R.relay}/${D.signal}`, had = new Set(D.jobs.map((j) => j.id)), from = D.generatedAt;
+  const pull = async () => { liveLast = 0; await checkForUpdates(); return D.generatedAt > from; };
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  let end = "";
+  try {
+    const send = await fetch(`${url}/ask`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id }) });
+    if (!send.ok) throw new Error("relay");
+    let answer = null, started = false; const t0 = Date.now();
+    while (!answer) {
+      await wait(3000);
+      const s = await fetch(url).then((r) => r.json()).then((b) => b.status, () => null), mine = s?.ids.includes(id) ? s : null;
+      if (mine?.what === "started" && !started) { started = true; searchSay("Searching every source. This takes about 2 minutes, and you can keep browsing."); }
+      if (mine && mine.what !== "started") answer = mine.what === "recent" ? `recent ${mine.n}` : mine.what;
+      else if (!started && Date.now() - t0 > 30e3) answer = "asleep";
+      else if (Date.now() - t0 > 7 * 60e3) answer = "slow";
+    }
+    if (answer === "asleep") end = "The Mac that runs the search isn't answering, so it's probably asleep. The search will run when it wakes up.";
+    else if (answer.startsWith("recent")) { await pull(); const m = +answer.split(" ")[1]; end = `Already searched ${m < 1 ? "just now" : `${plural(m, "minute")} ago`}. You can search again 10 minutes after the last one.`; }
+    else if (answer === "failed") end = "The search hit a problem, so this is still the last good list. Try again in a few minutes.";
+    else {
+      searchSay("Search finished. Loading the new list…");
+      let ok = false; for (let i = 0; i < 25 && !(ok = await pull()); i++) await wait(8e3);
+      const n = D.jobs.filter((j) => !had.has(j.id)).length;
+      end = ok ? (n ? `Search finished: ${plural(n, "new role")}.` : "Search finished. Nothing new since the last one.") : "The new list is taking a while to reach the site. It will appear here by itself.";
+    }
+  } catch { end = "Couldn't send the search request. Check your connection and try again."; }
+  searching = false; btn.removeAttribute("aria-disabled"); $("span", btn).textContent = "Search now"; searchSay(end);
+  setTimeout(() => { if (!searching && $("#searchSay").textContent === end) searchSay(""); }, 15e3);
+}
+$("#searchNow").addEventListener("click", searchNow);
 
 function toggleSave(id) {
   saved.has(id) ? saved.delete(id) : saved.add(id);
@@ -827,11 +935,16 @@ function toggleApplied(id) {
     applied.delete(id); apps = apps.filter((a) => a.jobId !== id); saveApps();
     toast("Unmarked, and taken out of the tracker");
   } else {
-    applied.add(id);
+    markApplied(j); return;
+  }
+  saveApplied(); render();
+}
+// j: a role from the list, or what was kept of one you opened earlier
+function markApplied(j) {
+    const id = j.id; applied.add(id);
     const row = { id: "a" + Date.now(), jobId: id, company: j.company, role: j.title, applied: today(), status: "Applied", updated: today(), next: "Wait", url: j.url };
     apps.unshift(row); saveApps();
     toast(`Added ${j.company} to your tracker`, () => { applied.delete(id); apps = apps.filter((a) => a.id !== row.id); saveApps(); saveApplied(); render(); });
-  }
   saveApplied(); render();
 }
 
@@ -977,6 +1090,7 @@ $("#theme").addEventListener("click", () => { const t = document.documentElement
 
 initTracker();
 function start() {
+  renderAsk();
   if (D) init();
   else $("#cards").innerHTML = `<div class="empty"><h3>No job data yet</h3><p>Run <code>npm run update</code> in the job-radar folder, then reload.</p></div>`;
   setView(store.get(P + "view", "jobs"));
