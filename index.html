@@ -74,6 +74,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.01em;text-w
 .theme svg{width:20px;height:20px}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:40px;align-items:end;min-height:276px}
 .hero-say{padding:8px 0 40px;align-self:center}
+.paused{background:color-mix(in srgb,var(--signal) 30%,var(--surface));border-radius:16px;padding:12px 16px;margin:0 0 12px;font-size:14.5px}
 .hero h1{font-size:clamp(34px,4.4vw,56px);line-height:1.02;letter-spacing:-.025em}
 .hero-sub{color:var(--band-ink);font-size:17px;margin-top:12px;max-width:52ch}
 .search{display:flex;background:var(--surface);color:var(--ink);border-radius:16px;margin-top:26px;height:56px;max-width:620px}
@@ -415,6 +416,7 @@ body.locked > :not(.gate):not(script){display:none!important}
 <main class="wrap">
   <section class="board only-jobs" aria-label="Jobs">
     <div class="list">
+      <p class="paused" id="gmailNote" hidden>New roles from Gmail alerts are paused: the Gmail sign-in has expired. Everything else is still updating.</p>
       <div class="cards" id="cards" role="listbox" aria-label="Job results" tabindex="-1"></div>
       <details class="list-foot"><summary id="updated">Sources</summary><div class="sources" id="sources"></div></details>
     </div>
@@ -632,6 +634,7 @@ function showData() {
   $("#city").value = ui.city; $("#sort").value = ui.sort; $("#q").value = ui.q;
 
   $("#searchNow").hidden = !(R.relay && D.signal);
+  $("#gmailNote").hidden = D.gmail !== "expired";
   buildMenus();
   store.set(P + "lastVisit", D.generatedAt);
 }
@@ -887,42 +890,47 @@ for (const kind of ["click", "auxclick"]) document.addEventListener(kind, (e) =>
 });
 
 // ---------- search now ----------
-// Asks the Mac (listen.mjs) to run the normal update, then waits for the new list to reach the site.
+// Asks for the normal update (on GitHub or the Mac, see relay/), then waits for the result to reach the site.
+// On the Tracker tab the same button reads only the mail.
 let searching = false;
 const searchSay = (t) => { $("#searchSay").textContent = t; };
 async function searchNow() {
   if (searching || !D) return;
-  searching = true; const btn = $("#searchNow"); btn.setAttribute("aria-disabled", "true"); $("span", btn).textContent = "Searching…";
-  searchSay("Asking the Mac to search…");
-  const id = Math.random().toString(36).slice(2, 12).padEnd(8, "0"), url = `${R.relay}/${D.signal}`, had = new Set(D.jobs.map((j) => j.id)), from = D.generatedAt;
-  const pull = async () => { liveLast = 0; await checkForUpdates(); return D.generatedAt > from; };
+  const trk = document.body.dataset.view === "tracker";
+  searching = true; const btn = $("#searchNow"); btn.setAttribute("aria-disabled", "true"); $("span", btn).textContent = trk ? "Refreshing…" : "Searching…";
+  searchSay(trk ? "Asking for a fresh look at Gmail…" : "Asking for a new search…");
+  const id = Math.random().toString(36).slice(2, 12).padEnd(8, "0"), url = `${R.relay}/${D.signal}`, had = new Set(D.jobs.map((j) => j.id)), from = D.generatedAt, seenAt = window.TRACKER_FILE?.checkedAt ?? "", rows = new Map(apps.map((a) => [a.id, a.status]));
+  const pull = async () => { liveLast = 0; await checkForUpdates(); return trk ? (window.TRACKER_FILE?.checkedAt ?? "") > seenAt : D.generatedAt > from; };
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   let end = "";
   try {
-    const send = await fetch(`${url}/ask`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id }) });
+    const send = await fetch(`${url}/ask`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, only: trk ? "tracker" : "" }) });
     if (!send.ok) throw new Error("relay");
     let answer = null, started = false; const t0 = Date.now();
     while (!answer) {
       await wait(3000);
       const s = await fetch(url).then((r) => r.json()).then((b) => b.status, () => null), mine = s?.ids.includes(id) ? s : null;
-      if (mine?.what === "started" && !started) { started = true; searchSay("Searching every source. This takes about 2 minutes, and you can keep browsing."); }
+      if (mine?.what === "started" && !started) { started = true; searchSay(trk ? "Reading application emails. This takes about a minute." : "Searching every source. This takes about 2 minutes, and you can keep browsing."); }
       if (mine && mine.what !== "started") answer = mine.what === "recent" ? `recent ${mine.n}` : mine.what;
       else if (!started && Date.now() - t0 > 30e3) answer = "asleep";
       else if (Date.now() - t0 > 7 * 60e3) answer = "slow";
     }
-    if (answer === "asleep") end = "The Mac that runs the search isn't answering, so it's probably asleep. The search will run when it wakes up.";
-    else if (answer.startsWith("recent")) { await pull(); const m = +answer.split(" ")[1]; end = `Already searched ${m < 1 ? "just now" : `${plural(m, "minute")} ago`}. You can search again 10 minutes after the last one.`; }
-    else if (answer === "failed") end = "The search hit a problem, so this is still the last good list. Try again in a few minutes.";
+    if (answer === "asleep") end = "The Mac that does this isn't answering, so it's probably asleep. It will run when the Mac wakes up.";
+    else if (answer.startsWith("recent")) { await pull(); const m = +answer.split(" ")[1]; const t = m < 1 ? "just now" : `${plural(m, "minute")} ago`; end = trk ? `Gmail was checked ${t}. Try again in a minute.` : `Already searched ${t}. You can search again 10 minutes after the last one.`; }
+    else if (answer === "failed") end = trk ? "Gmail couldn't be read. If this keeps happening, the Gmail sign-in has probably expired." : "The search hit a problem, so this is still the last good list. Try again in a few minutes.";
     else {
-      searchSay("Search finished. Loading the new list…");
+      searchSay(trk ? "Done. Loading your tracker…" : "Search finished. Loading the new list…");
       let ok = false; for (let i = 0; i < 25 && !(ok = await pull()); i++) await wait(8e3);
       const n = D.jobs.filter((j) => !had.has(j.id)).length;
-      end = ok ? (n ? `Search finished: ${plural(n, "new role")}.` : "Search finished. Nothing new since the last one.") : "The new list is taking a while to reach the site. It will appear here by itself.";
+      const moved = apps.filter((a) => rows.get(a.id) !== a.status).length;
+      if (trk) end = !ok ? "The tracker is taking a while to reach the site. It will appear here by itself." : moved ? `Tracker refreshed: ${plural(moved, "change")}.` : "Tracker refreshed. Nothing new in Gmail.";
+      else end = ok ? (n ? `Search finished: ${plural(n, "new role")}.` : "Search finished. Nothing new since the last one.") : "The new list is taking a while to reach the site. It will appear here by itself.";
     }
   } catch { end = "Couldn't send the search request. Check your connection and try again."; }
-  searching = false; btn.removeAttribute("aria-disabled"); $("span", btn).textContent = "Search now"; searchSay(end);
+  searching = false; btn.removeAttribute("aria-disabled"); goLabel(); searchSay(end);
   setTimeout(() => { if (!searching && $("#searchSay").textContent === end) searchSay(""); }, 15e3);
 }
+const goLabel = () => { if (!searching) $("#searchNow span").textContent = document.body.dataset.view === "tracker" ? "Refresh tracker" : "Search now"; };
 $("#searchNow").addEventListener("click", searchNow);
 
 function toggleSave(id) {
@@ -1078,7 +1086,7 @@ function initTracker() {
 // ======================================================================
 function setView(v) {
   document.body.classList.remove("show-detail");
-  document.body.dataset.view = v;
+  document.body.dataset.view = v; goLabel();
   $$(".nav button").forEach((b) => b.dataset.view === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   if (v === "tracker") renderTracker(); else render();
   store.set(P + "view", v); scrollTo(0, 0);
