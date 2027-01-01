@@ -452,7 +452,7 @@ body.locked > :not(.gate):not(script){display:none!important}
 
 <script>
 // what differs between the two radars
-const R = {"prefix":"jr.","gmailTracker":true,"roleMax":3,"minPay":null,"relay":null};
+const R = {"prefix":"jr.","gmailTracker":true,"roleMax":3,"minPay":null,"relay":"https://job-radar-relay.freesearch.workers.dev"};
 const P = R.prefix; // everything this page saves in the browser starts with this
 document.write('<script src="' + (/^(localhost|127\.|\[::1\])/.test(location.hostname) || location.protocol === "file:" ? "jobs.js" : "jobs-data.js") + '?t=' + Date.now() + '"><\/script>' + (R.gmailTracker ? '<script src="tracker-seed.js"><\/script><script src="tracker-data.js?t=' + Date.now() + '"><\/script>' : ""));
 </script>
