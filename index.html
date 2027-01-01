@@ -562,7 +562,8 @@ const tstate = { status: "", q: "", sort: "updated", dir: -1 };
 // ======================================================================
 // Jobs
 // ======================================================================
-function init() {
+// Everything on the page that comes from the job list. Runs at the start and again when a newer list arrives.
+function showData() {
   D.jobs.forEach((j) => { j.city = cityOf(j.location); j.source = sourceOf(j); j.summary ??= ""; if (j.logo) LOGOS[cleanCo(j.company)] ??= j.logo; });
   const gen = new Date(D.generatedAt);
   $("#updated").textContent = `Updated ${gen.toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })} · ${D.stats.length} sources checked`;
@@ -574,6 +575,11 @@ function init() {
   $("#city").value = ui.city; $("#sort").value = ui.sort; $("#q").value = ui.q;
 
   buildMenus();
+  store.set("jr.lastVisit", D.generatedAt);
+}
+
+function init() {
+  showData();
   $("#q").addEventListener("input", () => { ui.q = $("#q").value; render(); });
   $("#city").addEventListener("change", () => { ui.city = $("#city").value; render(); });
   $("#sort").addEventListener("change", () => { ui.sort = $("#sort").value; render(); });
@@ -601,7 +607,6 @@ function init() {
     if (b.dataset.act === "applied") toggleApplied(b.dataset.id);
     if (b.dataset.act === "back") document.body.classList.remove("show-detail");
   });
-  store.set("jr.lastVisit", D.generatedAt);
 }
 
 function buildMenus() {
@@ -914,6 +919,81 @@ function start() {
   setView(store.get("jr.view", "jobs"));
   autoUnlock();
   if (gmailNews.length) { toast(`From Gmail: ${gmailNews.slice(0, 2).join(", ")}${gmailNews.length > 2 ? ` and ${gmailNews.length - 2} more` : ""}`); gmailNews = []; }
+  setInterval(checkForUpdates, LIVE_EVERY);
+  document.addEventListener("visibilitychange", checkForUpdates);
+  addEventListener("focus", checkForUpdates);
+  addEventListener("online", checkForUpdates);
+  checkForUpdates();
+}
+
+// ---------- staying up to date ----------
+// An open page looks for a newer job list and tracker every 5 minutes, and when you come back to the tab. It swaps
+// the data in place, so filters, scroll position, the open role and the unlocked state all stay as they were.
+const LIVE_EVERY = 5 * 60e3, LIVE_GAP = 60e3;
+let liveLast = 0, liveBusy = false, liveRetry;
+// Never swap things under your hands: an open menu or dialog, a tracker cell being edited, or an Undo still on offer.
+const midAction = () => !!document.querySelector(".pill.open, dialog[open]") || !!document.activeElement?.closest("#rows [data-f]") ||
+  ($("#toast").classList.contains("show") && !$("#toast button").hidden);
+// "no-cache" asks the server whether the file changed, so an unchanged list costs almost nothing
+async function latest(file) {
+  const r = await fetch(file, { cache: "no-cache" }); if (!r.ok) return null;
+  const m = (await r.text()).match(/window\.(\w+) = ([\s\S]+?);?\s*$/);
+  return m ? { name: m[1], value: JSON.parse(m[2]) } : null;
+}
+async function checkForUpdates() {
+  if (document.hidden || liveBusy || Date.now() - liveLast < LIVE_GAP) return;
+  liveBusy = true; liveLast = Date.now(); clearTimeout(liveRetry);
+  let waiting = false;
+  try { waiting = await updateJobs(); } catch {} // offline or a half-finished publish: the next check tries again
+  try { waiting = await updateTracker() || waiting; } catch {}
+  liveBusy = false;
+  if (waiting) { liveLast = 0; liveRetry = setTimeout(checkForUpdates, 10e3); }
+}
+// both return true when there is something new but you are in the middle of something
+async function updateJobs() {
+  if (!D) return false;
+  const got = await latest(window.JOBS_ENCRYPTED ? "jobs-data.js" : "jobs.js"); if (!got) return false;
+  let next = got.value;
+  if (got.name === "JOBS_ENCRYPTED") {
+    if (next.iv === window.JOBS_ENCRYPTED.iv) return false;
+    if (midAction()) return true;
+    next = await openSite(sessionStorage.getItem("jr.gate"), got.value);
+    if (!next) return false; // the passcode was changed: keep what is showing, a reload asks for the new one
+  } else if (got.name !== "JOB_DATA") return false;
+  if (!(next.generatedAt > D.generatedAt)) return false;
+  if (midAction()) return true;
+  if (got.name === "JOBS_ENCRYPTED") window.JOBS_ENCRYPTED = got.value;
+  const had = new Set(D.jobs.map((j) => j.id)), added = next.jobs.filter((j) => !had.has(j.id)).length;
+  // the role you are reading stays, even if the new list no longer has it
+  const reading = D.jobs.find((j) => j.id === selected);
+  if (reading && !next.jobs.some((j) => j.id === selected)) next.jobs.push(reading);
+  const spots = [$("#cards"), $("#detail")].map((el) => [el, el.scrollTop]), y = scrollY;
+  const focused = document.activeElement?.closest("#cards .card")?.dataset.id;
+  D = next; showData();
+  if (document.body.dataset.view === "jobs") render();
+  for (const [el, top] of spots) el.scrollTop = top;
+  scrollTo(0, y);
+  if (focused) $$(".card", $("#cards")).find((c) => c.dataset.id === focused)?.focus({ preventScroll: true });
+  if (added) toast(`${plural(added, "new role")} added`);
+  return false;
+}
+async function updateTracker() {
+  const got = await latest("tracker-data.js"); if (!got) return false;
+  let F = got.value;
+  if (got.name === "TRACKER_ENCRYPTED") {
+    if (F.iv === window.TRACKER_ENCRYPTED?.iv) return false;
+    const saved = store.get("jr.trackerKey", null);
+    if (!window.TRACKER_FILE || saved?.salt !== F.salt) { window.TRACKER_ENCRYPTED = F; return false; } // locked: the unlock box will use the newer copy
+    F = await decryptWith(b64(saved.k), F);
+  } else if (got.name !== "TRACKER_FILE") return false;
+  if (!((F.checkedAt ?? "") > (window.TRACKER_FILE?.checkedAt ?? ""))) return false;
+  if (midAction()) return true;
+  if (got.name === "TRACKER_ENCRYPTED") window.TRACKER_ENCRYPTED = got.value;
+  // another tab may have changed the tracker since this one loaded it: start from what is saved, not from memory
+  apps = store.get("jr.tracker", apps);
+  deletedIds.clear(); for (const id of store.get("jr.trackerDeleted", [])) deletedIds.add(id);
+  const y = scrollY; await unlocked(F); $("#lockBtn").hidden = got.name !== "TRACKER_ENCRYPTED"; scrollTo(0, y);
+  return false;
 }
 
 // ---------- the site lock (public site only) ----------
@@ -921,8 +1001,7 @@ function start() {
 const pbkdf2 = async (pass, salt, iter) => { const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveBits"]);
   return crypto.subtle.importKey("raw", await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: b64(salt), iterations: iter }, base, 256), "AES-GCM", false, ["decrypt"]); };
 const open = async (key, sealed) => new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(sealed.iv) }, key, b64(sealed.data)));
-async function openSite(code) {
-  const E = window.JOBS_ENCRYPTED;
+async function openSite(code, E = window.JOBS_ENCRYPTED) {
   for (const k of E.keys) {
     try {
       const dataKey = await open(await pbkdf2(code, k.salt, E.iter), k);
